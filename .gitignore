@@ -110,3 +110,5 @@ dist
 .DS_Store
 .DS_Store?
 backend/.env
+
+build/
