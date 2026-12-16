@@ -30,13 +30,39 @@ module.exports = {
     // SQL used by route /:franchise/countries/
     // 4.3.3 Update SQL for Top selling countries for franchise
     top_10_countries: `
-    TBD
+    SELECT
+        TOP 10 country,
+        sum(price) AS revenue
+    FROM
+        orders
+    WHERE
+        franchise_id = :1
+        AND date(order_ts) >= :2
+        AND date(order_ts) <= :3
+    GROUP BY
+        country
+    ORDER BY
+        sum(price) desc;
     `,
 
     // SQL used by route /:franchise/trucks/:truckbrandname/sales_topitems
     // 4.3.5 Update SQL for Top selling items by truck
     top_selling_items_by_truck: `
-    TBD
+    SELECT
+        dayofweek(order_ts) as DoW,
+        sum(price) AS revenue
+    FROM
+        tasty_app.orders
+    WHERE
+        date(order_ts) >= :3
+        AND date(order_ts) <= :4
+        AND truck_brand_name = :2
+        AND franchise_id = :1
+    GROUP BY
+        dayofweek(order_ts)
+    ORDER BY
+        dayofweek(order_ts),
+            sum(price) desc;
     `,
     
 
@@ -47,7 +73,7 @@ module.exports = {
         TOP 10 truck_brand_name,
         sum(price) AS revenue
     FROM
-        app.orders
+        orders
     WHERE
         date(order_ts) >= :2
         AND date(order_ts) <= :3
@@ -68,7 +94,7 @@ module.exports = {
         month(order_ts) as date,
         sum(price) AS revenue
     FROM
-        app.orders
+        orders
     WHERE
          year(order_ts) = :2
         AND franchise_id = :1
@@ -87,7 +113,7 @@ module.exports = {
         dayofweek(order_ts) as DoW,
         sum(price) AS revenue
     FROM
-        app.orders
+        orders
     WHERE
         date(order_ts) >= :2
         AND date(order_ts) <= :3
@@ -109,7 +135,7 @@ module.exports = {
         menu_item_name,
         sum(price) AS revenue
     FROM
-        app.orders
+        orders
     WHERE
         date(order_ts) >= :2
         AND date(order_ts) <= :3
@@ -132,7 +158,7 @@ module.exports = {
         primary_city,
         sum(price) AS revenue
     FROM
-        app.orders
+        orders
     WHERE
         date(order_ts) >= :2
         AND date(order_ts) <= :3
@@ -149,7 +175,7 @@ module.exports = {
     // SQL used by the login endpoint /login
     // Get user_id and hashed_password matching user name
     verify_user: `
-    SELECT USER_ID, USER_NAME, HASHED_PASSWORD, FRANCHISE_ID FROM app.USERS WHERE USER_NAME = :1;
+    SELECT USER_ID, USER_NAME, HASHED_PASSWORD, FRANCHISE_ID FROM USERS WHERE USER_NAME = :1;
     `,
   };
   
